@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test tests/contact.test.js",
+    "test:build": "node --test tests/build.test.js"
   },
   "dependencies": {
     "framer-motion": "^11.0.0",

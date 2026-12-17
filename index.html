@@ -6,14 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Primary SEO -->
-    <title>
-      Kesava Kantipudi | AI Engineer | Machine Learning Engineer | Full Stack
-      Developer
-    </title>
+    <title>Kesava Kantipudi | AI Engineer &amp; Full Stack Developer</title>
 
     <meta
       name="description"
-      content="Official portfolio of Kesava Kantipudi, AI Engineer and Full Stack Developer specializing in Python, React, FastAPI, Machine Learning, Deep Learning, Cloud Computing, Artificial Intelligence, and modern web applications."
+      content="Explore Kesava Kantipudi’s AI engineering portfolio, featuring AI agents, retrieval systems, machine learning projects and scalable Python backends."
     />
 
     <meta
@@ -26,7 +23,21 @@
     <meta name="googlebot" content="index, follow" />
 
     <!-- Theme -->
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#0B1017" />
+    <script>
+      try {
+        if (localStorage.getItem('portfolio-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]').content = '#F6F8F5';
+        }
+      } catch {}
+    </script>
+    <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" href="/portraits/blazer-640.webp"
+      imagesrcset="/portraits/blazer-640.webp 640w, /portraits/blazer-800.webp 800w, /portraits/blazer-1200.webp 1200w"
+      imagesizes="(max-width: 800px) min(88vw, 576px), min(41vw, 580px)" fetchpriority="high" />
 
     <!-- Canonical -->
     <link rel="canonical" href="https://kesavakantipudi.vercel.app/" />
@@ -51,9 +62,13 @@
 
     <meta
       property="og:image"
-      content="https://kesavakantipudi.vercel.app/Images/profile.png"
+      content="https://kesavakantipudi.vercel.app/portraits/kesava-kantipudi.jpg"
     />
 
+    <meta property="og:image:alt" content="Kesava Kantipudi in a navy blazer" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="1200" />
     <meta property="og:site_name" content="Kesava Kantipudi Portfolio" />
 
     <meta property="og:locale" content="en_US" />
@@ -74,12 +89,13 @@
 
     <meta
       name="twitter:image"
-      content="https://kesavakantipudi.vercel.app/Images/profile.png"
+      content="https://kesavakantipudi.vercel.app/portraits/kesava-kantipudi.jpg"
     />
 
-    <!-- Favicons -->
+    <meta name="twitter:image:alt" content="Kesava Kantipudi in a navy blazer" />
 
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Favicons -->
+    <link rel="icon" href="/icon-32.png" type="image/png" sizes="32x32" />
 
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
@@ -93,15 +109,16 @@
       {
         "@context": "https://schema.org",
         "@type": "Person",
+        "@id": "https://kesavakantipudi.vercel.app/#person",
         "name": "Kesava Kantipudi",
         "url": "https://kesavakantipudi.vercel.app/",
-        "image": "https://kesavakantipudi.vercel.app/Images/profile.jpg",
+        "image": "https://kesavakantipudi.vercel.app/portraits/kesava-kantipudi.jpg",
         "jobTitle": "AI Engineer",
         "description": "AI Engineer, Machine Learning Engineer and Full Stack Developer.",
         "email": "mailto:kantipudikesavasaiveerendra@gmail.com",
         "sameAs": [
           "https://github.com/kesavakantipudi",
-          "https://www.linkedin.com/in/kesavakantipudi/"
+          "https://www.linkedin.com/in/kesava-kantipudi-00550a291/"
         ],
         "knowsAbout": [
           "Artificial Intelligence",
@@ -124,20 +141,14 @@
       {
         "@context": "https://schema.org",
         "@type": "WebSite",
+        "author": { "@id": "https://kesavakantipudi.vercel.app/#person" },
         "name": "Kesava Kantipudi Portfolio",
         "url": "https://kesavakantipudi.vercel.app/"
       }
     </script>
-
-    <!-- Font Awesome -->
-
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
   </head>
 
-  <body class="bg-slate-50">
+  <body>
     <div id="root"></div>
 
     <script type="module" src="/src/main.jsx"></script>
