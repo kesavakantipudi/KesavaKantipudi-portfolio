@@ -27,6 +27,15 @@ test('ships navigable, indexable content before hydration', () => {
   assert.equal(html.match(/download="Kesava-Kantipudi-Resume.pdf"/g)?.length, 2);
 });
 
+test('features Geo-Agent with a visible in-development label and repository link', () => {
+  const cards = [...html.matchAll(/<article class="project">[\s\S]*?<\/article>/g)];
+  const first = cards[0]?.[0] ?? '';
+  assert.match(first, />Geo-Agent: Satellite Intelligence Agent<\/h3>/);
+  assert.match(first, /class="project-status">In development<\/span>/);
+  assert.match(first, /href="https:\/\/github\.com\/kesavakantipudi\/Geo-Agent"/);
+  assert.equal(cards.filter(([card]) => card.includes('class="project-status"')).length, 1);
+});
+
 test('structured data, canonical URL, sitemap and preview agree', () => {
   const schema = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
     .map(match => JSON.parse(match[1]));

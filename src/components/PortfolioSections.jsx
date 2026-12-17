@@ -69,10 +69,11 @@ export function Projects() {
         <p>A collection of my recent work spanning machine learning, NLP, data analysis, and web development. All projects are available on GitHub.</p>
       </div>
       <div className="project-grid">
-        {projects.map(({ title, description, repo, tech, art }, index) => (
+        {projects.map(({ title, description, repo, tech, art, status }, index) => (
           <article className="project" key={repo}>
             <ProjectArt type={art} number={index + 1} />
             <div className="project-copy">
+              {status && <span className="project-status">{status}</span>}
               <h3>{title}</h3>
               <p>{description}</p>
               <ul aria-label="Technologies">

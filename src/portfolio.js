@@ -42,6 +42,14 @@ export const skillGroups = [
 
 export const projects = [
   {
+    title: 'Geo-Agent: Satellite Intelligence Agent',
+    status: 'In development',
+    art: 'satellite',
+    description: 'A final-year team project that compares satellite observations over time to track changes in vegetation and surface water. The prototype flags gaps in satellite coverage instead of guessing.',
+    tech: ['Python', 'FastAPI', 'PostGIS'],
+    repo: 'https://github.com/kesavakantipudi/Geo-Agent'
+  },
+  {
     title: 'Multi-Task Learning with Gradient Surgery',
     art: 'gradients',
     description: 'TensorFlow multi-task learning with PCGrad training. Shared backbone with gradient surgery to reduce task conflict. Streamlit dashboard for monitoring metrics.',

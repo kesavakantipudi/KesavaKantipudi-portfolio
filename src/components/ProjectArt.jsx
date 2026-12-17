@@ -71,7 +71,23 @@ function Latent() {
   );
 }
 
-const illustrations = { gradients: Gradients, audio: Audio, connections: Connections, layers: Layers, signals: Signals, latent: Latent };
+function Satellite() {
+  return (
+    <g transform="translate(200 79)">
+      {[-85, 85].map((x, i) => (
+        <g key={x} transform={`translate(${x} 0)`}>
+          <rect x="-52" y="-47" width="104" height="94" rx="7" fill="#102932" />
+          <path d="M-26 -47v94M0 -47v94M26 -47v94M-52 -16h104M-52 16h104" opacity=".23" />
+          <path d={i === 0 ? 'M-51 23 -18 3 3 11 23-16 51-26' : 'M-51 23 -18 3 3 11 16-27 51-37'} strokeWidth="2" />
+          {i === 1 && <rect x="0" y="-42" width="47" height="58" rx="3" strokeDasharray="4 5" opacity=".7" />}
+        </g>
+      ))}
+      <path d="M-18 0h36m-7-7 7 7-7 7" strokeWidth="1.5" />
+    </g>
+  );
+}
+
+const illustrations = { satellite: Satellite, gradients: Gradients, audio: Audio, connections: Connections, layers: Layers, signals: Signals, latent: Latent };
 
 export default memo(function ProjectArt({ type, number }) {
   const Illustration = illustrations[type];
