@@ -8,7 +8,27 @@ const positionKey = 'portfolio-video-position';
 const bottomRight = { x: 1, y: 1 };
 const clamp = value => Math.max(0, Math.min(1, value));
 
-function usePlacement() {
+// Pick the closest gap between cards' text without changing the saved position.
+function clearTop(preferred, { height, left, right }, top, bottom, blocks) {
+  let best;
+  function consider(end) {
+    if (end - top < height) return;
+    const candidate = Math.max(top, Math.min(preferred, end - height));
+    if (best === undefined || Math.abs(candidate - preferred) < Math.abs(best - preferred)) {
+      best = candidate;
+    }
+  }
+  for (const block of blocks) {
+    const rect = block.getBoundingClientRect();
+    if (rect.top >= bottom || rect.right < left || rect.left > right) continue;
+    consider(rect.top - 8);
+    top = Math.max(top, rect.bottom + 8);
+  }
+  consider(bottom);
+  return best;
+}
+
+function usePlacement(closed) {
   const [position, setPosition] = useState(bottomRight);
   const drag = useRef(null);
   const dock = useRef(null);
@@ -24,6 +44,46 @@ function usePlacement() {
     } catch { /* The default works without storage. */ }
   }, []);
 
+  useEffect(() => {
+    if (closed || drag.current?.moved) return;
+    const popup = dock.current;
+    const projects = document.getElementById('projects');
+    const header = document.querySelector('.site-header');
+    const copy = projects.querySelectorAll('.work-intro, .project-copy');
+    const descriptions = projects.querySelectorAll('.work-intro p, .project-copy p');
+    function adjust() {
+      const area = popup.parentElement.getBoundingClientRect();
+      const box = popup.getBoundingClientRect();
+      const preferred = area.top + (area.height - box.height) * position.y;
+      const section = projects.getBoundingClientRect();
+      if (preferred + box.height < section.top || preferred > section.bottom) {
+        popup.style.removeProperty('--text-offset');
+        return;
+      }
+      const top = header.getBoundingClientRect().bottom + 8;
+      // In landscape there may only be room to clear the descriptions.
+      const find = blocks => clearTop(preferred, box, top, area.bottom, blocks);
+      const y = find(copy) ?? find(descriptions) ?? preferred;
+      popup.style.setProperty('--text-offset', (y - preferred) + 'px');
+    }
+    const observer = new ResizeObserver(() => {
+      if (getComputedStyle(popup).getPropertyValue('--avoid-project-text')) {
+        window.addEventListener('scroll', adjust, { passive: true });
+        adjust();
+      } else {
+        window.removeEventListener('scroll', adjust);
+        popup.style.removeProperty('--text-offset');
+      }
+    });
+    observer.observe(popup);
+    observer.observe(popup.parentElement);
+    observer.observe(projects);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', adjust);
+    };
+  }, [closed, position]);
+
   function place(next) {
     setPosition(next);
     try { localStorage.setItem(positionKey, JSON.stringify(next)); } catch { /* Session only. */ }
@@ -36,9 +96,10 @@ function usePlacement() {
     const dy = event.clientY - start.y;
     if (!start.moved && Math.hypot(dx, dy) < 5) return;
     start.moved = true;
+    dock.current.style.removeProperty('--text-offset');
     const next = {
       x: clamp(start.position.x + dx / start.width),
-      y: clamp(start.position.y + dy / start.height),
+      y: clamp(start.startY + dy / start.height),
     };
     setPosition(next);
     return next;
@@ -50,10 +111,12 @@ function usePlacement() {
       event.currentTarget.setPointerCapture(event.pointerId);
       const popup = dock.current;
       const area = popup.parentElement;
+      const height = Math.max(1, area.clientHeight - popup.offsetHeight);
       drag.current = {
         position, x: event.clientX, y: event.clientY, id: event.pointerId,
+        startY: (popup.getBoundingClientRect().top - area.getBoundingClientRect().top) / height,
         width: Math.max(1, area.clientWidth - popup.offsetWidth),
-        height: Math.max(1, area.clientHeight - popup.offsetHeight),
+        height,
       };
     },
     onPointerMove: move,
@@ -87,10 +150,10 @@ function usePlacement() {
 }
 
 export default function IntroVideo() {
-  const { dock, position, handle } = usePlacement();
   const video = useRef(null);
   const preview = useRef(null);
   const [closed, setClosed] = useState(false);
+  const { dock, position, handle } = usePlacement(closed);
   const [mini, setMini] = useState(false);
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(false);

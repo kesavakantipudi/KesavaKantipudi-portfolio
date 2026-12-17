@@ -92,11 +92,40 @@
   transform: scaleY(.45);
 }
 .video-dock[data-mini="true"] { --diameter: 68px; width: 112px; }
-@media (max-width: 640px), (max-height: 480px) {
+@media (max-height: 480px) {
   .video-dock { --diameter: 112px; width: 144px; }
   .video-tools { gap: 4px; }
   .video-tools > * { width: 36px; height: 36px; }
   .video-dock .video-pulse { width: 62px; }
+}
+@media (max-width: 640px), (max-height: 480px) and (max-width: 960px) and (pointer: coarse) {
+  .video-layer {
+    inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+      max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  .video-dock {
+    --avoid-project-text: 1;
+    --diameter: 72px;
+    width: 112px;
+    gap: 7px;
+    translate: 0 var(--text-offset, 0px);
+  }
+  .video-preview span { width: 26px; height: 26px; }
+  .video-tools { gap: 4px; }
+  .video-tools > * { width: 32px; height: 32px; }
+  .video-tools > :is(a, button:last-child) svg { width: 17px; }
+  .video-dock .video-pulse { width: 40px; gap: 2px; }
+  .video-pulse span:nth-of-type(even) { display: none; }
+  @media (max-height: 480px) {
+    .video-dock:not([data-mini="true"]) {
+      --diameter: 56px;
+      width: 224px;
+      flex-direction: row;
+      justify-content: space-between;
+      padding-left: 24px;
+    }
+    .dock-close { right: auto; left: 72px; }
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .video-layer { animation: popup-in .32s ease-out; }
