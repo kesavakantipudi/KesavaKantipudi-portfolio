@@ -1,79 +1,49 @@
-const REQUIRED_FIELDS = ['name', 'email', 'subject', 'message'];
+import { validateContact, normalizeContact } from '../src/contactValidation.js';
+
 const MAX_BODY_BYTES = 16 * 1024;
 const WEBHOOK_TIMEOUT_MS = 10000;
-const EMBED_FIELD_LIMIT = 1024;
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DISCORD_WEBHOOK_URL_REGEX = /^https:\/\/discord\.com\/api\/webhooks\/.+$/;
 
-function truncate(value, max = EMBED_FIELD_LIMIT) {
-  return value.length > max ? `${value.slice(0, max - 1)}…` : value;
+function parseBody(body) {
+  const raw = typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body);
+  if (Buffer.byteLength(raw) > MAX_BODY_BYTES) {
+    throw Object.assign(new Error('Request body too large.'), { statusCode: 413 });
+  }
+  try {
+    return JSON.parse(raw.toString());
+  } catch {
+    throw Object.assign(new Error('Invalid JSON payload.'), { statusCode: 400 });
+  }
 }
 
-function readJsonBody(req) {
-  return new Promise((resolve, reject) => {
-    const chunks = [];
-    let size = 0;
-
-    req.on('data', (chunk) => {
-      size += chunk.length;
-      if (size > MAX_BODY_BYTES) {
-        reject(Object.assign(new Error('Request body too large.'), { statusCode: 413 }));
-        req.destroy();
-        return;
-      }
-      chunks.push(chunk);
-    });
-
-    req.on('end', () => {
-      const raw = Buffer.concat(chunks).toString('utf8');
-      if (!raw.trim()) {
-        resolve({});
-        return;
-      }
-      try {
-        resolve(JSON.parse(raw));
-      } catch {
-        reject(Object.assign(new Error('Invalid JSON payload.'), { statusCode: 400 }));
-      }
-    });
-
-    req.on('error', reject);
-  });
-}
-
-function validatePayload(payload) {
-  const source = payload && typeof payload === 'object' ? payload : {};
-  const data = {};
-  const errors = {};
-
-  for (const field of REQUIRED_FIELDS) {
-    const value = typeof source[field] === 'string' ? source[field].trim() : '';
-    data[field] = value;
-    if (!value) {
-      errors[field] = 'This field is required.';
-    }
+async function readJsonBody(req) {
+  // A serverless runtime may have already consumed and parsed the request.
+  if (req.body !== undefined) return parseBody(req.body);
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += Buffer.byteLength(chunk);
+    if (size <= MAX_BODY_BYTES) chunks.push(Buffer.from(chunk));
   }
-
-  if (!errors.email && !EMAIL_REGEX.test(data.email)) {
-    errors.email = 'Please provide a valid email address.';
+  if (size > MAX_BODY_BYTES) {
+    throw Object.assign(new Error('Request body too large.'), { statusCode: 413 });
   }
-
-  return { data, errors };
+  return parseBody(Buffer.concat(chunks));
 }
 
 function buildDiscordPayload(data) {
   return {
     username: 'Portfolio Contact',
+    allowed_mentions: { parse: [] },
     embeds: [
       {
         title: 'New message from the contact form',
-        color: 0x0ea5e9,
+        color: 0xb9f96b,
         fields: [
-          { name: 'Name', value: truncate(data.name), inline: true },
-          { name: 'Email', value: truncate(data.email), inline: true },
-          { name: 'Subject', value: truncate(data.subject), inline: false },
-          { name: 'Message', value: truncate(data.message || '-'), inline: false }
+          { name: 'Name', value: data.name, inline: true },
+          { name: 'Email', value: data.email, inline: true },
+          { name: 'Subject', value: data.subject, inline: false },
+          { name: 'Message', value: data.message, inline: false }
         ],
         timestamp: new Date().toISOString(),
         footer: { text: 'Kesava Kantipudi Portfolio' }
@@ -125,7 +95,8 @@ export default async function handler(req, res) {
     return res.status(error.statusCode || 400).json({ error: error.message });
   }
 
-  const { data, errors } = validatePayload(payload);
+  const data = normalizeContact(payload);
+  const errors = validateContact(data);
 
   if (Object.keys(errors).length > 0) {
     return res.status(400).json({ error: 'Validation failed.', errors });

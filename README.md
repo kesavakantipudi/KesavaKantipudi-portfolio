@@ -1,26 +1,27 @@
 ﻿# Kesava Kantipudi Portfolio
 
-A modern personal portfolio built with **React**, **Vite**, **Tailwind CSS**, and **Framer Motion**.
+Kesava's AI engineering portfolio uses **React**, **Vite**, **Tailwind CSS**, and native CSS motion.
 
 ## Overview
 
 This website is a fully responsive developer portfolio that includes:
 - **Hero**, **About**, **Skills**, **Projects**, and **Contact** sections
-- **Parallax scrolling** effect in the hero section
-- **On-scroll animations** for all major sections
+- **Photo gallery** with keyboard controls, swipe gestures, cursor parallax, and optional playback
+- **Video introduction** with a movable player, sound controls and a direct YouTube link
+- **Light and dark themes** with a saved preference
 - **6 featured projects** with GitHub links
-- **Social media profiles** (Facebook, Twitter, Instagram, LinkedIn, GitHub)
+- **Social media profiles** (Facebook, Twitter, Instagram, YouTube, LinkedIn, GitHub)
 - **Contact form** powered by a Discord webhook through a secure Vercel Function
 - **Responsive design** for mobile, tablet, and desktop
 - **Prefers-reduced-motion** support for accessibility
-- **Font Awesome icons** for social and skill visualization
+- **Local fonts and icons** with licenses in `public/`
 
 ## Tech Stack
 
 - React 18
 - Vite
 - Tailwind CSS
-- Framer Motion
+- Build-time rendering with React DOM Server
 - Font Awesome 6.4.0
 - Vercel Function (contact form → Discord webhook)
 
@@ -29,7 +30,7 @@ This website is a fully responsive developer portfolio that includes:
 1. Install dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
 2. Start the development server:
@@ -40,13 +41,32 @@ npm run dev
 
 3. Open the local URL shown in the terminal (typically `http://localhost:5173`).
 
-## Build
+## Build and verify
+
+The following commands were tested with Node.js 24. The first test suite runs against the contact handler with a mock webhook. The second checks the generated HTML, links, metadata, and local resources.
 
 ```bash
+npm test
 npm run build
+npm run test:build
+npm run preview
 ```
 
-The production build will be in the `dist/` folder.
+Vite renders the production page into `dist/index.html` and hydrates it in the browser.
+The content, navigation, résumé and direct email link are available without JavaScript.
+Use the preview URL to review the built site. Vite's development and preview servers only run the frontend.
+
+## Video introduction
+
+The floating player shows a face-centered copy of [My Intro Video](https://youtu.be/JEAEEe984xU)
+from `public/intro.mp4` with `public/portraits/intro.webp` as its poster. It starts muted
+on arrival. Visitors who prefer reduced motion or block autoplay can press play.
+The speaker toggles sound and the bars indicate audible playback. The YouTube link opens
+the original recording. Set `VITE_INTRO_VIDEO_SRC` to override the local source.
+
+Drag the move handle anywhere, click to switch sides, or use the arrow keys.
+Home restores the bottom-right position. The browser remembers the placement locally.
+Escape minimizes the player from its controls. Dismissing it hides it until reload.
 
 ## Project Details
 
@@ -77,7 +97,7 @@ To enable the contact form:
    Server Settings → Integrations → Webhooks → New Webhook.
 2. Copy the webhook URL and set it as the `DISCORD_WEBHOOK_URL` environment variable:
 
-   - **Local development:** copy `.env.example` to `.env` and fill in the value.
+   - **Local integration testing:** use a serverless function runtime such as `vercel dev` with a private `.env` file. A configured webhook sends real messages. Use `npm test` for offline verification.
    - **Vercel:** add `DISCORD_WEBHOOK_URL` under Project → Settings → Environment Variables
      for the production environment (and preview if desired), then redeploy.
 
@@ -85,18 +105,17 @@ To enable the contact form:
 DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/your_webhook_id/your_webhook_token
 ```
 
-The function rejects requests that are not `POST`, contain an invalid JSON body, are missing
-any required field (`name`, `email`, `subject`, `message`), or contain a malformed email with
-an appropriate HTTP status code.
+The endpoint accepts JSON POST requests up to 16 KiB. Both the form and function validate
+`name`, `email`, `subject`, and `message`, including a limit of 1,024 characters per field.
 
 ## Live Site
 
-Deploy to Vercel or Netlify for free. Add the live URL here after deployment.
+[kesavakantipudi.vercel.app](https://kesavakantipudi.vercel.app/)
 
 ## Notes
 
-- Profile images are stored in the `Images/` folder
-- Resume (PDF) is stored as `KesavaSaiVeerendra.pdf`
+- Original photos are stored in `Images/` and responsive copies in `public/portraits/`.
+- The résumé is stored as `Kesava-Kantipudi-Resume.pdf`.
 - All project links point to public GitHub repositories
-- Social media links can be updated in the `socialLinks` array in `src/App.jsx`
+- Edit social links, skills, and projects in `src/portfolio.js`. Keep the profile links in `index.html` in sync.
 
